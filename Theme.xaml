@@ -24,8 +24,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="6"
-                            Padding="{TemplateBinding Padding}">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
                         <ScrollViewer x:Name="PART_ContentHost"/>
                     </Border>
                 </ControlTemplate>
@@ -36,9 +35,6 @@
     <Style x:Key="Icon" TargetType="Path">
         <Setter Property="Stroke" Value="{Binding RelativeSource={RelativeSource Self}, Path=(TextElement.Foreground)}"/>
         <Setter Property="StrokeThickness" Value="1.6"/>
-        <Setter Property="StrokeLineJoin" Value="Round"/>
-        <Setter Property="StrokeStartLineCap" Value="Round"/>
-        <Setter Property="StrokeEndLineCap" Value="Round"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="Width" Value="20"/>
@@ -56,7 +52,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Body" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
-                            CornerRadius="24" Padding="{TemplateBinding Padding}">
+                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -87,7 +83,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Body" Background="{TemplateBinding Background}" CornerRadius="20"
+                    <Border x:Name="Body" Background="{TemplateBinding Background}"
                             BorderThickness="2" BorderBrush="{TemplateBinding BorderBrush}">
                         <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Border>
@@ -147,19 +143,19 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <Grid Background="Transparent">
-                        <Ellipse x:Name="Circle" Stroke="#87929D" StrokeThickness="1.6" Margin="11"/>
+                        <Rectangle x:Name="Box" Stroke="#87929D" StrokeThickness="2" Margin="12"/>
                         <Path x:Name="Check" Style="{StaticResource Icon}" Data="M5 10 L8.5 13.5 15.5 6.5"
                               Stroke="{StaticResource Canvas}" StrokeThickness="2.2" StrokeDashArray="8 8"
                               Visibility="Hidden"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Circle" Property="Stroke" Value="{StaticResource Blue}"/>
-                            <Setter TargetName="Circle" Property="Fill" Value="#152A38"/>
+                            <Setter TargetName="Box" Property="Stroke" Value="{StaticResource Blue}"/>
+                            <Setter TargetName="Box" Property="Fill" Value="#152A38"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Circle" Property="Stroke" Value="{StaticResource Blue}"/>
-                            <Setter TargetName="Circle" Property="Fill" Value="{StaticResource Blue}"/>
+                            <Setter TargetName="Box" Property="Stroke" Value="{StaticResource Blue}"/>
+                            <Setter TargetName="Box" Property="Fill" Value="{StaticResource Blue}"/>
                             <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -178,7 +174,7 @@
                             <Thumb>
                                 <Thumb.Template>
                                     <ControlTemplate TargetType="Thumb">
-                                        <Border Background="#49535C" CornerRadius="3" Margin="1"/>
+                                        <Border Background="#49535C" Margin="1"/>
                                     </ControlTemplate>
                                 </Thumb.Template>
                             </Thumb>
@@ -194,7 +190,7 @@
             <DrawingGroup>
                 <GeometryDrawing Geometry="M2 78 C42 56 75 89 61 99 C45 110 35 77 91 61">
                     <GeometryDrawing.Pen>
-                        <Pen Brush="#40769A" Thickness="2" DashStyle="{x:Static DashStyles.Dash}" DashCap="Round"/>
+                        <Pen Brush="#40769A" Thickness="2" DashStyle="{x:Static DashStyles.Dash}"/>
                     </GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#075DA4" Geometry="M99 49 L102 83 124 61 161 6 Z"/>
@@ -209,15 +205,7 @@
                     </GeometryDrawing.Brush>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#50B6FA" Geometry="M41 27 Q42 35 49 36 Q42 37 41 45 Q40 37 33 36 Q40 35 41 27 Z M174 53 Q175 59 181 60 Q175 61 174 67 Q173 61 167 60 Q173 59 174 53 Z"/>
-                <GeometryDrawing Brush="#436C86">
-                    <GeometryDrawing.Geometry>
-                        <GeometryGroup>
-                            <EllipseGeometry Center="88,8" RadiusX="2" RadiusY="2"/>
-                            <EllipseGeometry Center="154,94" RadiusX="2" RadiusY="2"/>
-                            <EllipseGeometry Center="14,52" RadiusX="2" RadiusY="2"/>
-                        </GeometryGroup>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
+                <GeometryDrawing Brush="#436C86" Geometry="M86 6 h4 v4 h-4 Z M152 92 h4 v4 h-4 Z M12 50 h4 v4 h-4 Z"/>
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>

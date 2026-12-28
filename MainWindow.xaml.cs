@@ -2,12 +2,14 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Threading;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using System.Xml;
@@ -20,6 +22,17 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Checkwing");
 
     private readonly Checklist checklist;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        const int windowCornerPreference = 33;
+        int doNotRound = 1;
+        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, windowCornerPreference, ref doNotRound, sizeof(int));
+    }
 
     [STAThread]
     public static void Main()

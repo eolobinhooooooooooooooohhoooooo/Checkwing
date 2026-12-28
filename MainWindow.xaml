@@ -66,20 +66,20 @@
                         <TextBlock Text="My tasks" FontSize="30" FontWeight="Bold"/>
                         <TextBlock x:Name="DateLabel" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
                     </StackPanel>
-                    <Grid Width="56" Height="56" HorizontalAlignment="Right" x:Name="Progress">
-                        <Ellipse Stroke="{StaticResource Line}" StrokeThickness="4"/>
-                        <Ellipse x:Name="ProgressArc" Stroke="{StaticResource Blue}" StrokeThickness="4"
-                                 RenderTransformOrigin="0.5,0.5" StrokeDashCap="Round">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform Angle="-90"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <TextBlock x:Name="Percentage" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontSize="13" FontWeight="SemiBold"/>
-                    </Grid>
+                    <StackPanel x:Name="Progress" Width="96" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock x:Name="Percentage" HorizontalAlignment="Right"
+                                   FontSize="18" FontWeight="SemiBold"/>
+                        <Grid Height="4" Margin="0,8,0,0" Background="{StaticResource Line}">
+                            <Rectangle x:Name="ProgressFill" Fill="{StaticResource Blue}">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform x:Name="ProgressScale" ScaleX="0"/>
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                        </Grid>
+                    </StackPanel>
                 </Grid>
-                <Border Grid.Row="1" Margin="24,0,24,8" Padding="16,6,6,6" Background="{StaticResource Surface}"
-                        BorderThickness="1" CornerRadius="28">
+                <Border Grid.Row="1" Margin="24,0,24,8" Padding="12,6,6,6" Background="{StaticResource Surface}"
+                        BorderThickness="1">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
@@ -125,7 +125,7 @@
                             <RadioButton x:Name="Completed" Content="Completed" Checked="ChangeFilter"/>
                         </UniformGrid>
                         <Canvas Height="4" VerticalAlignment="Bottom" IsHitTestVisible="False">
-                            <Border x:Name="FilterIndicator" Height="4" CornerRadius="2"
+                            <Border x:Name="FilterIndicator" Height="4"
                                     Background="{StaticResource Blue}" Canvas.Left="0" Width="0"
                                     RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>

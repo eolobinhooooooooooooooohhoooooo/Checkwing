@@ -69,11 +69,8 @@ public partial class MainWindow
 
     private void DrawProgress(double fraction)
     {
-        var thickness = ProgressArc.StrokeThickness;
-        var circumference = Math.PI * (Progress.Width - thickness) / thickness;
         Percentage.Text = $"{(int)(fraction * 100 + 1e-9)}%";
-        ProgressArc.Visibility = fraction <= 0 ? Visibility.Hidden : Visibility.Visible;
-        ProgressArc.StrokeDashArray = new DoubleCollection { circumference * fraction, circumference };
+        ProgressScale.ScaleX = fraction;
     }
 
     private void ResizeFilters(object sender, SizeChangedEventArgs e)
