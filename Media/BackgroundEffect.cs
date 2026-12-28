@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -15,12 +16,14 @@ internal sealed class BackgroundEffect : ShaderEffect
 
     public BackgroundEffect(Color accent)
     {
-        using var program = typeof(BackgroundEffect).Assembly.GetManifestResourceStream("Background.ps");
+        using var program = typeof(BackgroundEffect).Assembly.GetManifestResourceStream("Background.ps")
+            ?? throw new InvalidOperationException("The background shader could not be loaded.");
         var shader = new PixelShader();
         shader.SetStreamSource(program);
         shader.Freeze();
         PixelShader = shader;
         UpdateShaderValue(InputProperty);
+        UpdateShaderValue(AccentProperty);
         SetValue(AccentProperty, new Point4D(accent.R / 255d, accent.G / 255d, accent.B / 255d, 0.9));
     }
 }

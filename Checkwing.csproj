@@ -1,26 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
     <LangVersion>latest</LangVersion>
     <ApplicationIcon>Checkwing.ico</ApplicationIcon>
-    <Version>1.4.0</Version>
+    <Version>1.4.1</Version>
     <Description>A simple offline checklist for Windows.</Description>
     <DebugType>none</DebugType>
     <GenerateBindingRedirectsOutputType>false</GenerateBindingRedirectsOutputType>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Runtime.Serialization" />
     <Resource Include="Checkwing.ico" />
     <EmbeddedResource Include="Media\BackgroundLoop.mp4" LogicalName="BackgroundLoop.mp4" />
-    <ShaderCompiler Include="$(MSBuildProgramFiles32)\Windows Kits\10\bin\10.*\x64\fxc.exe" />
-    <EmbeddedResource Include="$(IntermediateOutputPath)Background.ps" LogicalName="Background.ps" />
+    <EmbeddedResource Include="Media\Background.ps" LogicalName="Background.ps" />
   </ItemGroup>
-  <Target Name="CompileBackgroundShader" BeforeTargets="PrepareForBuild"
-          Inputs="Media\Background.hlsl;$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)Background.ps">
-    <Error Condition="'@(ShaderCompiler)' == ''" Text="Install the Windows SDK with the DirectX shader compiler to build Checkwing." />
-    <MakeDir Directories="$(IntermediateOutputPath)" />
-    <Exec Command="&quot;%(ShaderCompiler.FullPath)&quot; /nologo /T ps_2_0 /E main /O3 /Fo &quot;$(IntermediateOutputPath)Background.ps&quot; Media\Background.hlsl" />
+  <Target Name="VerifyBackgroundShader" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <ShaderCompiler Include="$(MSBuildProgramFiles32)\Windows Kits\10\bin\*\x64\fxc.exe" />
+    </ItemGroup>
+    <Error Condition="'$(VerifyShader)' != 'true' And '@(ShaderCompiler)' == ''"
+           Text="Install the Windows SDK with the DirectX shader compiler to compile Checkwing." />
+    <Exec Condition="'$(VerifyShader)' != 'true'"
+          Command="&quot;@(ShaderCompiler->'%(FullPath)')&quot; /nologo /T ps_2_0 /E main /O3 /Fo &quot;Media\Background.ps&quot; Media\Background.hlsl" />
+    <Error Condition="'$(VerifyShader)' != 'true' And !Exists('Media\Background.ps')"
+           Text="Compile Media\Background.hlsl with fxc before building." />
   </Target>
 </Project>

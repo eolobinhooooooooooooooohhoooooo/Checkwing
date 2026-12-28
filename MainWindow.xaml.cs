@@ -118,28 +118,41 @@ public partial class MainWindow : Window
     {
         const string fileName = "BackgroundLoop.mp4";
         var assembly = typeof(MainWindow).Assembly;
-        var external = Path.Combine(Path.GetDirectoryName(assembly.Location), "Media", fileName);
-        if (File.Exists(external))
-            return external;
-
-        using var video = assembly.GetManifestResourceStream(fileName);
+        using var video = assembly.GetManifestResourceStream(fileName)
+            ?? throw new InvalidOperationException("The embedded video could not be loaded.");
         var cache = Directory.CreateDirectory(Path.Combine(DataFolder, "Media"));
-        var path = Path.Combine(cache.FullName, $"BackgroundLoop-{video.Length}.mp4");
-        if (!File.Exists(path))
+        var temporary = Path.Combine(cache.FullName, $"BackgroundLoop-{Guid.NewGuid():N}.tmp");
+        try
         {
-            var temporary = path + ".tmp";
-            using (var output = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 video.CopyTo(output);
-            File.Move(temporary, path);
+            var path = Path.Combine(cache.FullName, $"BackgroundLoop-{video.Length}.mp4");
+            try
+            {
+                File.Move(temporary, path);
+            }
+            catch (IOException) when (File.Exists(path))
+            {
+                // Another instance of this user completed the extraction first.
+            }
+            return path;
         }
-        return path;
+        finally
+        {
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+        }
     }
 
     private void LoadBackgroundVideo()
     {
         try
         {
-            BackgroundVideo.MediaFailed += (_, _) => BackgroundVideo.Visibility = Visibility.Collapsed;
+            BackgroundVideo.MediaFailed += (_, _) =>
+            {
+                BackgroundVideo.Visibility = Visibility.Collapsed;
+                VideoFrame.Visibility = Visibility.Collapsed;
+            };
             BackgroundVideo.MediaEnded += (_, _) =>
             {
                 BackgroundVideo.Position = TimeSpan.Zero;
@@ -151,6 +164,7 @@ public partial class MainWindow : Window
         catch (Exception error) when (IsStorageError(error) || error is UriFormatException)
         {
             BackgroundVideo.Visibility = Visibility.Collapsed;
+            VideoFrame.Visibility = Visibility.Collapsed;
         }
     }
 

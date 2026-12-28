@@ -4,7 +4,7 @@ A small, offline checklist for Windows. Keep one list, check off tasks and pin t
 
 **[Download Checkwing.exe](https://github.com/eolobinhooooooooooooooohhoooooo/Checkwing/releases/latest/download/Checkwing.exe)** · [Release notes](https://github.com/eolobinhooooooooooooooohhoooooo/Checkwing/releases/latest)
 
-Open the downloaded file to start. Checkwing runs on Windows 10 or 11 with .NET Framework 4.8 or later. It needs no installer or account. The executable is unsigned, so Windows may show a SmartScreen warning.
+Open the downloaded file to start. Checkwing runs on Windows 10 version 1809 or later and Windows 11 with .NET Framework 4.8 or later. Windows 10 version 1809 and Windows 11 include this runtime; no installer, internet connection, account or additional application is required. The executable is unsigned, so Windows may show a SmartScreen warning. If Windows blocks it, select **More info** and **Run anyway** only after confirming that it came from the official repository.
 
 Resize the window down to 320 × 360 to keep it beside another app. Short windows hide the date to make more room for tasks. The checklist fills the available width, with larger text and controls on big screens.
 
@@ -26,13 +26,15 @@ Checkwing saves changes to `%LOCALAPPDATA%\Checkwing\tasks.json` as plain text. 
 
 ## Build
 
-On Windows with the .NET 10 SDK and the Windows SDK (including `fxc.exe`), run:
+On Windows with the .NET SDK, run:
 
 ```powershell
 dotnet build -c Release
 ```
 
-The standalone executable is `bin\Release\net48\Checkwing.exe`. It uses `Media\BackgroundLoop.mp4` next to the executable when available. Otherwise it extracts the embedded video to `%LOCALAPPDATA%\Checkwing\Media` for playback.
+The standalone executable is `bin\Release\net48\Checkwing.exe`. It contains the video and shader resources; no other file needs to be downloaded. At first launch it extracts the video to `%LOCALAPPDATA%\Checkwing\Media` for WPF playback. Task and animation preferences are stored separately for each Windows user.
+
+To recompile the shader, use `fxc` from the Windows SDK. The compiled `Media\Background.ps` is checked into the repository. The build validates and, when needed, recompiles it using the installed shader compiler.
 
 ## Design credits
 
