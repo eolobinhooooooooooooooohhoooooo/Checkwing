@@ -43,10 +43,6 @@ public partial class MainWindow
     {
         motionEnabled = enabled;
         SetCaptionToggle(MotionButton, enabled, "Disable animations", "Enable animations");
-        if (!enabled && BackgroundVideo.IsLoaded)
-            BackgroundVideo.Pause();
-        else if (enabled && BackgroundVideo.IsLoaded)
-            BackgroundVideo.Play();
     }
 
     private static DoubleAnimation Transition(double from, double to, int milliseconds) =>

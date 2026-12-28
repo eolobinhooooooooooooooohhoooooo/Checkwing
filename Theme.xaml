@@ -3,7 +3,7 @@
     <SolidColorBrush x:Key="Canvas" Color="#050607"/>
     <SolidColorBrush x:Key="Surface" Color="#16181C"/>
     <SolidColorBrush x:Key="Line" Color="#292D31"/>
-    <SolidColorBrush x:Key="Text" Color="#E7E9EA"/>
+    <SolidColorBrush x:Key="Text" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="Muted" Color="#979FA7"/>
     <SolidColorBrush x:Key="Accent" Color="#1D9BF0"/>
     <SolidColorBrush x:Key="RowHover" Color="#0DFFFFFF"/>

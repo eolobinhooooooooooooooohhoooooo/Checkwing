@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using System.Xml;
 
@@ -20,15 +21,18 @@ public partial class MainWindow : Window
 {
     private static readonly string DataFolder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Checkwing");
-    private static string VideoPath => Path.Combine(
-        Path.GetDirectoryName(typeof(MainWindow).Assembly.Location), "Media", "BackgroundLoop.mp4");
 
     private readonly Checklist checklist;
+    private WindowChrome savedChrome;
+    private WindowState previousState;
     private RadioButton SelectedFilter =>
         Active.IsChecked == true ? Active : Completed.IsChecked == true ? Completed : All;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -69,8 +73,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         this.checklist = checklist;
+        BackgroundVideo.Effect = new BackgroundEffect(((SolidColorBrush)FindResource("Accent")).Color);
         Noise.Fill = CreateNoiseBrush();
-        LoadBackgroundVideo();
         SetMotion(ReadMotionPreference());
         RefreshTasks();
         UpdateDate();
@@ -80,10 +84,11 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             clock.Stop();
-            BackgroundVideo.Stop();
+            BackgroundVideo.Close();
         };
         Loaded += (_, _) =>
         {
+            LoadBackgroundVideo();
             NewTask.Focus();
             Reveal(Workspace);
         };
@@ -109,26 +114,55 @@ public partial class MainWindow : Window
         return brush;
     }
 
+    private static string GetVideoPath()
+    {
+        const string fileName = "BackgroundLoop.mp4";
+        var assembly = typeof(MainWindow).Assembly;
+        var external = Path.Combine(Path.GetDirectoryName(assembly.Location), "Media", fileName);
+        if (File.Exists(external))
+            return external;
+
+        using var video = assembly.GetManifestResourceStream(fileName);
+        var cache = Directory.CreateDirectory(Path.Combine(DataFolder, "Media"));
+        var path = Path.Combine(cache.FullName, $"BackgroundLoop-{video.Length}.mp4");
+        if (!File.Exists(path))
+        {
+            var temporary = path + ".tmp";
+            using (var output = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+                video.CopyTo(output);
+            File.Move(temporary, path);
+        }
+        return path;
+    }
+
     private void LoadBackgroundVideo()
     {
         try
         {
-            if (!File.Exists(VideoPath))
-                return;
-
-            BackgroundVideo.Source = new Uri(VideoPath, UriKind.Absolute);
+            BackgroundVideo.MediaFailed += (_, _) => BackgroundVideo.Visibility = Visibility.Collapsed;
             BackgroundVideo.MediaEnded += (_, _) =>
             {
                 BackgroundVideo.Position = TimeSpan.Zero;
-                BackgroundVideo.Play();
+                UpdatePlayback();
             };
-            BackgroundVideo.MediaFailed += (_, _) => BackgroundVideo.Visibility = Visibility.Collapsed;
-            BackgroundVideo.Play();
+            BackgroundVideo.Source = new Uri(GetVideoPath(), UriKind.Absolute);
+            UpdatePlayback();
         }
         catch (Exception error) when (IsStorageError(error) || error is UriFormatException)
         {
             BackgroundVideo.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private void UpdatePlayback()
+    {
+        if (BackgroundVideo?.Source == null)
+            return;
+
+        if (WindowState != WindowState.Minimized)
+            BackgroundVideo.Play();
+        else
+            BackgroundVideo.Pause();
     }
 
     private void ResizeWorkspace(object sender, SizeChangedEventArgs e)
@@ -137,20 +171,24 @@ public partial class MainWindow : Window
         const int compactHeight = 540;
         var narrow = e.NewSize.Width < narrowWidth;
         var compact = e.NewSize.Height < compactHeight;
-        var wide = e.NewSize.Width > Workspace.MaxWidth;
-        ColumnEdges.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+        var wide = e.NewSize.Width >= 960;
+        var large = e.NewSize.Width >= 1440;
+        var scale = large && e.NewSize.Height >= 880 ? 1.25 : wide && e.NewSize.Height >= 700 ? 1.125 : 1;
+        if (Workspace.LayoutTransform.Value.M11 != scale)
+            Workspace.LayoutTransform = scale == 1 ? Transform.Identity : new ScaleTransform(scale, scale);
 
-        var widthModeChanged = e.PreviousSize.Width == 0 || narrow != (e.PreviousSize.Width < narrowWidth);
+        var inset = narrow ? 16 : large ? 40 : wide ? 32 : 24;
+        var widthModeChanged = e.PreviousSize.Width == 0 || Heading.Margin.Left != inset;
         var heightModeChanged = e.PreviousSize.Height == 0 || compact != (e.PreviousSize.Height < compactHeight);
         if (!widthModeChanged && !heightModeChanged)
             return;
 
-        var inset = narrow ? 16 : 24;
         if (widthModeChanged)
         {
+            FullScreenButton.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
             TaskList.Resources["TaskRowPadding"] = new Thickness(inset - 12, 4, inset - 10, 4);
-            Progress.Width = narrow ? 72 : 96;
-            AddColumn.Width = new GridLength(narrow ? 64 : 80);
+            Progress.Width = narrow ? 72 : large ? 192 : wide ? 144 : 96;
+            AddColumn.Width = new GridLength(narrow ? 64 : wide ? 112 : 80);
             Footer.Padding = new Thickness(inset, 0, inset - 8, 0);
         }
 
@@ -342,6 +380,16 @@ public partial class MainWindow : Window
 
     private void OnShortcut(object sender, KeyEventArgs e)
     {
+        var exitFullScreen = e.Key == Key.Escape && savedChrome != null &&
+            Keyboard.FocusedElement is not TextBox { DataContext: ChecklistItem };
+        if (Keyboard.Modifiers == ModifierKeys.None && (e.Key == Key.F11 || exitFullScreen))
+        {
+            e.Handled = true;
+            if (!e.IsRepeat)
+                ToggleFullScreen(sender, e);
+            return;
+        }
+
         if (Keyboard.Modifiers != ModifierKeys.Control)
             return;
 
@@ -372,11 +420,44 @@ public partial class MainWindow : Window
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
-        MaximizeButton.ToolTip = WindowState == WindowState.Maximized ? "Restore" : "Maximize";
+        const int paddedBorder = 92;
+        var maximized = WindowState == WindowState.Maximized;
+        var padding = GetSystemMetrics(paddedBorder) / VisualTreeHelper.GetDpi(this).DpiScaleX;
+        WindowFrame.Margin = new Thickness(maximized && savedChrome == null
+            ? SystemParameters.WindowResizeBorderThickness.Left + padding : 0);
+        MaximizeButton.ToolTip = maximized ? "Restore" : "Maximize";
+        UpdatePlayback();
     }
 
     private void ToggleMaximize(object sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void ToggleFullScreen(object sender, RoutedEventArgs e)
+    {
+        if (savedChrome == null)
+        {
+            previousState = WindowState;
+            savedChrome = WindowChrome.GetWindowChrome(this);
+            WindowState = WindowState.Normal;
+            WindowChrome.SetWindowChrome(this, null);
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            TitleBar.Visibility = Visibility.Collapsed;
+            WindowFrame.BorderThickness = new Thickness(0);
+            WindowState = WindowState.Maximized;
+        }
+        else
+        {
+            WindowState = WindowState.Normal;
+            ResizeMode = ResizeMode.CanResize;
+            WindowStyle = WindowStyle.SingleBorderWindow;
+            WindowChrome.SetWindowChrome(this, savedChrome);
+            savedChrome = null;
+            TitleBar.Visibility = Visibility.Visible;
+            WindowFrame.BorderThickness = new Thickness(1);
+            WindowState = previousState;
+        }
+    }
 
     private void MinimizeWindow(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 

@@ -13,31 +13,24 @@
         <WindowChrome CaptionHeight="40" ResizeBorderThickness="5" GlassFrameThickness="0"
                       CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
-    <Border BorderBrush="{StaticResource Line}" BorderThickness="1">
-        <Border.Style>
-            <Style TargetType="Border">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
-                        <Setter Property="Margin" Value="{x:Static SystemParameters.WindowResizeBorderThickness}"/>
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </Border.Style>
+    <Border x:Name="WindowFrame" BorderBrush="{StaticResource Line}" BorderThickness="1">
         <Grid SizeChanged="ResizeWorkspace">
             <Grid.RowDefinitions>
-                <RowDefinition Height="44"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
-            <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                <MediaElement x:Name="BackgroundVideo" Opacity="0.5" Stretch="UniformToFill"
-                              Focusable="False" IsHitTestVisible="False" IsMuted="True"
-                              LoadedBehavior="Manual" UnloadedBehavior="Manual" Volume="0"/>
-                <Rectangle Fill="#8C000000" IsHitTestVisible="False"/>
+            <Grid x:Name="Backdrop" Grid.RowSpan="2" IsHitTestVisible="False" ClipToBounds="True">
+                <Viewbox x:Name="VideoFrame" Stretch="UniformToFill" HorizontalAlignment="Center"
+                         VerticalAlignment="Center">
+                    <MediaElement x:Name="BackgroundVideo" Width="640" Height="640" Opacity="0.2"
+                                  Stretch="UniformToFill" Focusable="False" IsMuted="True" ScrubbingEnabled="True"
+                                  LoadedBehavior="Manual" UnloadedBehavior="Manual" Volume="0"/>
+                </Viewbox>
                 <Rectangle x:Name="Noise" Opacity="0.10" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                 <Rectangle Fill="{StaticResource CheckerDither}" Opacity="0.05"/>
                 <Rectangle Fill="{StaticResource Vignette}" Opacity="0.10"/>
             </Grid>
-            <DockPanel LastChildFill="False">
+            <DockPanel x:Name="TitleBar" Height="44" LastChildFill="False">
                 <Image Source="Checkwing.ico" Width="20" Height="20" Margin="16,0,8,0"/>
                 <TextBlock Text="Checkwing" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="CloseWindow" ToolTip="Close">
@@ -50,6 +43,11 @@
                 <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="MinimizeWindow" ToolTip="Minimize">
                     <Path Style="{StaticResource Icon}" Data="M5 10 H15" StrokeThickness="1.2"/>
                 </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="ToggleFullScreen"
+                        x:Name="FullScreenButton" ToolTip="Full screen (F11)">
+                    <Path Style="{StaticResource Icon}" StrokeThickness="1.4"
+                          Data="M3 8 V3 H8 M12 3 H17 V8 M17 12 V17 H12 M8 17 H3 V12"/>
+                </Button>
                 <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="TogglePin"
                         x:Name="PinButton" ToolTip="Keep on top">
                     <Path Style="{StaticResource Icon}" Data="M10 3 L17 10 M11 4 L7 8 4 8 12 16 12 13 16 9 M8 12 L3 17"/>
@@ -60,7 +58,7 @@
                           Data="M8 4 Q9 10 15 11 Q9 12 8 18 Q7 12 1 11 Q7 10 8 4 Z M15 1 V7 M12 4 H18"/>
                 </Button>
             </DockPanel>
-            <Grid Grid.Row="1" x:Name="Workspace" MaxWidth="800">
+            <Grid Grid.Row="1" x:Name="Workspace">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -68,8 +66,6 @@
                     <RowDefinition/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <Border x:Name="ColumnEdges" Grid.RowSpan="5" BorderBrush="{StaticResource Line}"
-                        BorderThickness="1,0" IsHitTestVisible="False" Visibility="Collapsed"/>
                 <Grid x:Name="Heading" Margin="24,16,24,20">
                     <StackPanel>
                         <TextBlock x:Name="HeadingTitle" Text="My tasks" FontSize="30" FontWeight="Bold"/>
