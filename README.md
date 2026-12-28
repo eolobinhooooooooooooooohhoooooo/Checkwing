@@ -19,8 +19,6 @@ Resize the window down to 320 × 360 to keep it beside another app. Short window
 - Click the pin in the title bar to keep Checkwing on top.
 - Click the sparkle beside the pin to turn animations on or off. Blue means on. Checkwing follows your Windows animation setting until you choose a preference.
 
-New tasks slide into view, checkmarks draw in place, the filter underline moves between tabs and the progress bar follows the percentage. These effects run in WPF and were inspired by [Animated List](https://reactbits.dev/components/animated-list), [Spring Check](https://reactbits.dev/micro/spring-check), [Rubber Segment](https://reactbits.dev/micro/rubber-segment) and [Count Up](https://reactbits.dev/text-animations/count-up) from React Bits.
-
 ## Local storage
 
 Checkwing saves changes to `%LOCALAPPDATA%\Checkwing\tasks.json` as plain text. After the first update, `tasks.json.bak` holds the previous version. To restore it, close Checkwing, keep a copy of the current file and copy the backup to `tasks.json`.
@@ -34,5 +32,9 @@ dotnet build -c Release
 ```
 
 The standalone executable is `bin\Release\net48\Checkwing.exe`.
+
+## Design credits
+
+Checkwing uses native WPF animations. Motion references from React Bits: [Animated List](https://reactbits.dev/components/animated-list), [Spring Check](https://reactbits.dev/micro/spring-check), [Rubber Segment](https://reactbits.dev/micro/rubber-segment) and [Count Up](https://reactbits.dev/text-animations/count-up).
 
 [MIT license](LICENSE)

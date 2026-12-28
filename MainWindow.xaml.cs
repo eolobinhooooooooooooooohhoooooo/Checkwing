@@ -6,7 +6,6 @@ using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Threading;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -23,6 +22,8 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Checkwing");
 
     private readonly Checklist checklist;
+    private RadioButton SelectedFilter =>
+        Active.IsChecked == true ? Active : Completed.IsChecked == true ? Completed : All;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
@@ -110,13 +111,13 @@ public partial class MainWindow : Window
         var wide = e.NewSize.Width > Workspace.MaxWidth;
         ColumnEdges.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
 
-        var widthChanged = e.PreviousSize.Width == 0 || narrow != (e.PreviousSize.Width < narrowWidth);
-        var heightChanged = e.PreviousSize.Height == 0 || compact != (e.PreviousSize.Height < compactHeight);
-        if (!widthChanged && !heightChanged)
+        var widthModeChanged = e.PreviousSize.Width == 0 || narrow != (e.PreviousSize.Width < narrowWidth);
+        var heightModeChanged = e.PreviousSize.Height == 0 || compact != (e.PreviousSize.Height < compactHeight);
+        if (!widthModeChanged && !heightModeChanged)
             return;
 
         var inset = narrow ? 16 : 24;
-        if (widthChanged)
+        if (widthModeChanged)
         {
             TaskList.Resources["TaskRowPadding"] = new Thickness(inset - 12, 4, inset - 10, 4);
             Progress.Width = narrow ? 72 : 96;
@@ -159,20 +160,29 @@ public partial class MainWindow : Window
 
     private void RefreshTasks()
     {
-        var active = Active.IsChecked == true;
-        var completed = Completed.IsChecked == true;
-        TaskList.ItemsSource = checklist.Tasks.Where(task =>
-            task.Completed ? !active : !completed).ToList();
-        var showEmpty = !TaskList.HasItems && EmptyState.Visibility != Visibility.Visible;
-        EmptyState.Visibility = TaskList.HasItems ? Visibility.Collapsed : Visibility.Visible;
-        (EmptyTitle.Text, EmptyHint.Text) = completed
+        var filter = SelectedFilter;
+        var showCompleted = filter == Completed;
+        TaskList.ItemsSource = filter == All
+            ? checklist.Tasks
+            : checklist.Tasks.Where(task => task.Completed == showCompleted).ToList();
+        UpdateProgress();
+
+        if (TaskList.HasItems)
+        {
+            EmptyState.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        (EmptyTitle.Text, EmptyHint.Text) = showCompleted
             ? ("No completed tasks", "Check off a task to see it here.")
             : checklist.Tasks.Count == 0
                 ? ("No tasks yet", "Type a task above and press Enter.")
                 : ("All caught up", "You've completed every task.");
-        if (showEmpty)
+        if (EmptyState.Visibility != Visibility.Visible)
+        {
+            EmptyState.Visibility = Visibility.Visible;
             Reveal(EmptyState);
-        UpdateProgress();
+        }
     }
 
     private void UpdateProgress()
@@ -206,7 +216,7 @@ public partial class MainWindow : Window
             return;
 
         ResetEditor(NewTask, string.Empty);
-        if (Completed.IsChecked == true)
+        if (SelectedFilter == Completed)
             All.IsChecked = true;
         else
             RefreshTasks();
@@ -233,7 +243,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (All.IsChecked == true)
+        if (SelectedFilter == All)
         {
             AnimateCheck(tick);
             UpdateProgress();
@@ -295,7 +305,7 @@ public partial class MainWindow : Window
         if (!TrySave(checklist.UndoRemoval))
             return;
 
-        if (All.IsChecked == true)
+        if (SelectedFilter == All)
             RefreshTasks();
         else
             All.IsChecked = true;
@@ -318,19 +328,22 @@ public partial class MainWindow : Window
         }
     }
 
+    private static void SetCaptionToggle(Button button, bool active, string onLabel, string offLabel)
+    {
+        button.ToolTip = active ? onLabel : offLabel;
+        button.SetResourceReference(ForegroundProperty, active ? "Accent" : "Muted");
+    }
+
     private void TogglePin(object sender, RoutedEventArgs e)
     {
         Topmost = !Topmost;
-        PinButton.ToolTip = Topmost ? "Unpin window" : "Keep on top";
-        AutomationProperties.SetName(PinButton, (string)PinButton.ToolTip);
-        PinButton.Foreground = (Brush)FindResource(Topmost ? "Blue" : "Muted");
+        SetCaptionToggle(PinButton, Topmost, "Unpin window", "Keep on top");
     }
 
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
         MaximizeButton.ToolTip = WindowState == WindowState.Maximized ? "Restore" : "Maximize";
-        AutomationProperties.SetName(MaximizeButton, (string)MaximizeButton.ToolTip);
     }
 
     private void ToggleMaximize(object sender, RoutedEventArgs e) =>

@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -43,9 +42,7 @@ public partial class MainWindow
     private void SetMotion(bool enabled)
     {
         motionEnabled = enabled;
-        MotionButton.Foreground = (Brush)FindResource(enabled ? "Blue" : "Muted");
-        MotionButton.ToolTip = enabled ? "Disable animations" : "Enable animations";
-        AutomationProperties.SetName(MotionButton, (string)MotionButton.ToolTip);
+        SetCaptionToggle(MotionButton, enabled, "Disable animations", "Enable animations");
     }
 
     private static DoubleAnimation Transition(double from, double to, int milliseconds) =>
@@ -75,8 +72,7 @@ public partial class MainWindow
 
     private void ResizeFilters(object sender, SizeChangedEventArgs e)
     {
-        var selected = Active.IsChecked == true ? Active : Completed.IsChecked == true ? Completed : All;
-        MoveIndicator(selected, false);
+        MoveIndicator(SelectedFilter, false);
     }
 
     private void MoveIndicator(RadioButton tab, bool animate)

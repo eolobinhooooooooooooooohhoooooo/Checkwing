@@ -16,11 +16,11 @@ internal sealed class Checklist
 {
     private readonly string path;
     private readonly DataContractJsonSerializer serializer = new(typeof(List<ChecklistItem>));
-    private readonly List<ChecklistItem> tasks;
-    private List<(ChecklistItem Task, int Position)> removed = new();
+    private List<ChecklistItem> tasks;
+    private List<ChecklistItem> undoTasks;
 
     public IReadOnlyList<ChecklistItem> Tasks => tasks;
-    public bool CanUndo => removed.Count > 0;
+    public bool CanUndo => undoTasks != null;
 
     public Checklist(string path)
     {
@@ -45,8 +45,8 @@ internal sealed class Checklist
             return;
 
         var task = new ChecklistItem { Title = title.Trim() };
-        Save(tasks.Append(task));
-        tasks.Add(task);
+        ReplaceTasks(new List<ChecklistItem>(tasks) { task });
+        undoTasks?.Add(task);
     }
 
     public void Update(ChecklistItem task, string title, bool completed)
@@ -54,22 +54,26 @@ internal sealed class Checklist
         if (string.IsNullOrWhiteSpace(title))
             return;
 
+        var index = tasks.IndexOf(task);
+        if (index < 0)
+            return;
+
         var replacement = new ChecklistItem { Title = title.Trim(), Completed = completed };
-        Save(tasks.Select(item => item == task ? replacement : item));
+        var next = new List<ChecklistItem>(tasks) { [index] = replacement };
+        Save(next);
         task.Title = replacement.Title;
         task.Completed = completed;
     }
 
     public void Remove(Predicate<ChecklistItem> match)
     {
-        var deleted = tasks.Select((task, index) => (Task: task, Position: index))
-            .Where(entry => match(entry.Task)).ToList();
-        if (deleted.Count == 0)
+        var previous = tasks;
+        var remaining = tasks.FindAll(task => !match(task));
+        if (remaining.Count == tasks.Count)
             return;
 
-        Save(tasks.Where(task => !match(task)));
-        tasks.RemoveAll(match);
-        removed = deleted;
+        ReplaceTasks(remaining);
+        undoTasks = previous;
     }
 
     public void UndoRemoval()
@@ -77,22 +81,22 @@ internal sealed class Checklist
         if (!CanUndo)
             return;
 
-        var restored = tasks.ToList();
-        foreach (var entry in removed)
-            restored.Insert(entry.Position, entry.Task);
-
-        Save(restored);
-        tasks.Clear();
-        tasks.AddRange(restored);
-        removed.Clear();
+        ReplaceTasks(undoTasks);
+        undoTasks = null;
     }
 
-    private void Save(IEnumerable<ChecklistItem> items)
+    private void ReplaceTasks(List<ChecklistItem> next)
+    {
+        Save(next);
+        tasks = next;
+    }
+
+    private void Save(List<ChecklistItem> items)
     {
         var temporary = path + ".tmp";
         using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
         {
-            serializer.WriteObject(file, items.ToList());
+            serializer.WriteObject(file, items);
             file.Flush(true);
         }
 
