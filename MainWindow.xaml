@@ -29,6 +29,10 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
             <Grid Grid.RowSpan="2" IsHitTestVisible="False">
+                <MediaElement x:Name="BackgroundVideo" Opacity="0.5" Stretch="UniformToFill"
+                              Focusable="False" IsHitTestVisible="False" IsMuted="True"
+                              LoadedBehavior="Manual" UnloadedBehavior="Manual" Volume="0"/>
+                <Rectangle Fill="#8C000000" IsHitTestVisible="False"/>
                 <Rectangle x:Name="Noise" Opacity="0.10" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                 <Rectangle Fill="{StaticResource CheckerDither}" Opacity="0.05"/>
                 <Rectangle Fill="{StaticResource Vignette}" Opacity="0.10"/>

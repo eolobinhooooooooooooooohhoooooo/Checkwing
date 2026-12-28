@@ -20,6 +20,8 @@ public partial class MainWindow : Window
 {
     private static readonly string DataFolder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Checkwing");
+    private static string VideoPath => Path.Combine(
+        Path.GetDirectoryName(typeof(MainWindow).Assembly.Location), "Media", "BackgroundLoop.mp4");
 
     private readonly Checklist checklist;
     private RadioButton SelectedFilter =>
@@ -68,13 +70,18 @@ public partial class MainWindow : Window
         InitializeComponent();
         this.checklist = checklist;
         Noise.Fill = CreateNoiseBrush();
+        LoadBackgroundVideo();
         SetMotion(ReadMotionPreference());
         RefreshTasks();
         UpdateDate();
         var clock = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         clock.Tick += (_, _) => UpdateDate();
         clock.Start();
-        Closed += (_, _) => clock.Stop();
+        Closed += (_, _) =>
+        {
+            clock.Stop();
+            BackgroundVideo.Stop();
+        };
         Loaded += (_, _) =>
         {
             NewTask.Focus();
@@ -100,6 +107,28 @@ public partial class MainWindow : Window
         };
         brush.Freeze();
         return brush;
+    }
+
+    private void LoadBackgroundVideo()
+    {
+        try
+        {
+            if (!File.Exists(VideoPath))
+                return;
+
+            BackgroundVideo.Source = new Uri(VideoPath, UriKind.Absolute);
+            BackgroundVideo.MediaEnded += (_, _) =>
+            {
+                BackgroundVideo.Position = TimeSpan.Zero;
+                BackgroundVideo.Play();
+            };
+            BackgroundVideo.MediaFailed += (_, _) => BackgroundVideo.Visibility = Visibility.Collapsed;
+            BackgroundVideo.Play();
+        }
+        catch (Exception error) when (IsStorageError(error) || error is UriFormatException)
+        {
+            BackgroundVideo.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void ResizeWorkspace(object sender, SizeChangedEventArgs e)

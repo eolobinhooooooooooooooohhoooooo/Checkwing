@@ -10,6 +10,8 @@ Open the downloaded file to start. Checkwing runs on Windows 10 or 11 with .NET 
 
 Resize the window down to 320 × 360 to keep it beside another app. Short windows hide the date to make more room for tasks. On wide screens, the list stays centered. A fine grain, checkerboard pattern and soft black vignette sit behind the controls.
 
+The silent background loop is stored as `Media\BackgroundLoop.mp4`. It is copied beside the executable during a build and plays at 50% opacity behind the noise, dither and vignette. Disabling animations pauses it without affecting task storage.
+
 ## Using Checkwing
 
 - Press **Ctrl+N** to focus the input. Type a task and press **Enter**.
@@ -31,7 +33,7 @@ On Windows with the .NET 10 SDK, run:
 dotnet build -c Release
 ```
 
-The standalone executable is `bin\Release\net48\Checkwing.exe`.
+The standalone executable is `bin\Release\net48\Checkwing.exe`. Keep `Media\BackgroundLoop.mp4` beside it for the animated background. For a single-file build, include that video as a resource in `Checkwing.csproj` and load it from the application resources.
 
 ## Design credits
 
