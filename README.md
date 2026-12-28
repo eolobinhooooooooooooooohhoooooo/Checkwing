@@ -1,6 +1,6 @@
 # Checkwing
 
-A small, offline checklist for Windows. Keep one list, check off tasks and pin the window above your other apps.
+A small, offline checklist for Windows. Keep one list and check off tasks.
 
 **[Download Checkwing.exe](https://github.com/eolobinhooooooooooooooohhoooooo/Checkwing/releases/latest/download/Checkwing.exe)** · [Release notes](https://github.com/eolobinhooooooooooooooohhoooooo/Checkwing/releases/latest)
 
@@ -12,13 +12,11 @@ The silent background loop fills the window with a centered crop. It uses 20% op
 
 ## Using Checkwing
 
-- Press **F11** to enter full screen. Press **F11** again or **Esc** to return to the previous window size.
 - Press **Ctrl+N** to focus the input. Type a task and press **Enter**.
 - Click a checkbox to complete or reopen a task. Use **All**, **Active** or **Completed** to filter the list.
 - Click a title to edit it. Press **Enter** to save or **Esc** to cancel.
 - Click **Undo** or press **Ctrl+Z** to restore the last deletion or batch of cleared tasks during the current session. While editing text, **Ctrl+Z** undoes typing first.
-- Click the pin in the title bar to keep Checkwing on top.
-- Click the sparkle beside the pin to toggle interface animations. Blue means on. Checkwing follows your Windows animation setting until you choose a preference. The video continues playing either way.
+- Click the sparkle in the title bar to toggle interface animations. Blue means on. Checkwing follows your Windows animation setting until you choose a preference. The video continues playing either way.
 
 ## Local storage
 

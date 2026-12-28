@@ -11,7 +11,6 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shell;
 using System.Windows.Threading;
 using System.Xml;
 
@@ -23,8 +22,6 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Checkwing");
 
     private readonly Checklist checklist;
-    private WindowChrome savedChrome;
-    private WindowState previousState;
     private RadioButton SelectedFilter =>
         Active.IsChecked == true ? Active : Completed.IsChecked == true ? Completed : All;
 
@@ -199,7 +196,6 @@ public partial class MainWindow : Window
 
         if (widthModeChanged)
         {
-            FullScreenButton.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
             TaskList.Resources["TaskRowPadding"] = new Thickness(inset - 12, 4, inset - 10, 4);
             Progress.Width = narrow ? 72 : large ? 192 : wide ? 144 : 96;
             AddColumn.Width = new GridLength(narrow ? 64 : wide ? 112 : 80);
@@ -394,16 +390,6 @@ public partial class MainWindow : Window
 
     private void OnShortcut(object sender, KeyEventArgs e)
     {
-        var exitFullScreen = e.Key == Key.Escape && savedChrome != null &&
-            Keyboard.FocusedElement is not TextBox { DataContext: ChecklistItem };
-        if (Keyboard.Modifiers == ModifierKeys.None && (e.Key == Key.F11 || exitFullScreen))
-        {
-            e.Handled = true;
-            if (!e.IsRepeat)
-                ToggleFullScreen(sender, e);
-            return;
-        }
-
         if (Keyboard.Modifiers != ModifierKeys.Control)
             return;
 
@@ -425,19 +411,13 @@ public partial class MainWindow : Window
         button.SetResourceReference(ForegroundProperty, active ? "Accent" : "Muted");
     }
 
-    private void TogglePin(object sender, RoutedEventArgs e)
-    {
-        Topmost = !Topmost;
-        SetCaptionToggle(PinButton, Topmost, "Unpin window", "Keep on top");
-    }
-
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
         const int paddedBorder = 92;
         var maximized = WindowState == WindowState.Maximized;
         var padding = GetSystemMetrics(paddedBorder) / VisualTreeHelper.GetDpi(this).DpiScaleX;
-        WindowFrame.Margin = new Thickness(maximized && savedChrome == null
+        WindowFrame.Margin = new Thickness(maximized
             ? SystemParameters.WindowResizeBorderThickness.Left + padding : 0);
         MaximizeButton.ToolTip = maximized ? "Restore" : "Maximize";
         UpdatePlayback();
@@ -445,33 +425,6 @@ public partial class MainWindow : Window
 
     private void ToggleMaximize(object sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-
-    private void ToggleFullScreen(object sender, RoutedEventArgs e)
-    {
-        if (savedChrome == null)
-        {
-            previousState = WindowState;
-            savedChrome = WindowChrome.GetWindowChrome(this);
-            WindowState = WindowState.Normal;
-            WindowChrome.SetWindowChrome(this, null);
-            WindowStyle = WindowStyle.None;
-            ResizeMode = ResizeMode.NoResize;
-            TitleBar.Visibility = Visibility.Collapsed;
-            WindowFrame.BorderThickness = new Thickness(0);
-            WindowState = WindowState.Maximized;
-        }
-        else
-        {
-            WindowState = WindowState.Normal;
-            ResizeMode = ResizeMode.CanResize;
-            WindowStyle = WindowStyle.SingleBorderWindow;
-            WindowChrome.SetWindowChrome(this, savedChrome);
-            savedChrome = null;
-            TitleBar.Visibility = Visibility.Visible;
-            WindowFrame.BorderThickness = new Thickness(1);
-            WindowState = previousState;
-        }
-    }
 
     private void MinimizeWindow(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 

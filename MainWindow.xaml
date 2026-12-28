@@ -43,15 +43,6 @@
                 <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="MinimizeWindow" ToolTip="Minimize">
                     <Path Style="{StaticResource Icon}" Data="M5 10 H15" StrokeThickness="1.2"/>
                 </Button>
-                <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="ToggleFullScreen"
-                        x:Name="FullScreenButton" ToolTip="Full screen (F11)">
-                    <Path Style="{StaticResource Icon}" StrokeThickness="1.4"
-                          Data="M3 8 V3 H8 M12 3 H17 V8 M17 12 V17 H12 M8 17 H3 V12"/>
-                </Button>
-                <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="TogglePin"
-                        x:Name="PinButton" ToolTip="Keep on top">
-                    <Path Style="{StaticResource Icon}" Data="M10 3 L17 10 M11 4 L7 8 4 8 12 16 12 13 16 9 M8 12 L3 17"/>
-                </Button>
                 <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}"
                         x:Name="MotionButton" Click="ToggleMotion">
                     <Path Style="{StaticResource Icon}" StrokeThickness="1.4"
