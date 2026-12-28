@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <ApplicationIcon>Checkwing.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Description>A simple offline checklist for Windows.</Description>
+    <DebugType>none</DebugType>
+    <GenerateBindingRedirectsOutputType>false</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
+    <Resource Include="Checkwing.ico" />
+  </ItemGroup>
+</Project>
