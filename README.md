@@ -8,6 +8,8 @@ Open the downloaded file to start. Checkwing runs on Windows 10 or 11 with .NET 
 
 ![Checkwing showing five tasks, two completed](Preview.png)
 
+Resize the window down to 320 × 360 to keep it beside another app. Short windows hide the date to make more room for tasks. On wide screens, the list stays centered. A fine grain, checkerboard pattern and soft black vignette sit behind the controls.
+
 ## Using Checkwing
 
 - Press **Ctrl+N** to focus the input. Type a task and press **Enter**.

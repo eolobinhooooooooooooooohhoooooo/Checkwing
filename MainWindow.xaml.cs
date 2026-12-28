@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Xml;
 
@@ -65,6 +66,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         this.checklist = checklist;
+        Noise.Fill = CreateNoiseBrush();
         SetMotion(ReadMotionPreference());
         RefreshTasks();
         UpdateDate();
@@ -72,8 +74,65 @@ public partial class MainWindow : Window
         clock.Tick += (_, _) => UpdateDate();
         clock.Start();
         Closed += (_, _) => clock.Stop();
-        Loaded += (_, _) => NewTask.Focus();
+        Loaded += (_, _) =>
+        {
+            NewTask.Focus();
+            Reveal(Workspace);
+        };
         Closing += (_, _) => NewTask.Focus();
+    }
+
+    private static ImageBrush CreateNoiseBrush()
+    {
+        const int size = 256;
+        var pixels = new byte[size * size];
+        var random = new Random(42);
+        for (var i = 0; i < pixels.Length; i++)
+            pixels[i] = (byte)(random.Next(96) + random.Next(96));
+
+        var bitmap = BitmapSource.Create(size, size, 96, 96, PixelFormats.Gray8, null, pixels, size);
+        var brush = new ImageBrush(bitmap)
+        {
+            TileMode = TileMode.Tile,
+            ViewportUnits = BrushMappingMode.Absolute,
+            Viewport = new Rect(0, 0, size, size)
+        };
+        brush.Freeze();
+        return brush;
+    }
+
+    private void ResizeWorkspace(object sender, SizeChangedEventArgs e)
+    {
+        const int narrowWidth = 440;
+        const int compactHeight = 540;
+        var narrow = e.NewSize.Width < narrowWidth;
+        var compact = e.NewSize.Height < compactHeight;
+        var wide = e.NewSize.Width > Workspace.MaxWidth;
+        ColumnEdges.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+
+        var widthChanged = e.PreviousSize.Width == 0 || narrow != (e.PreviousSize.Width < narrowWidth);
+        var heightChanged = e.PreviousSize.Height == 0 || compact != (e.PreviousSize.Height < compactHeight);
+        if (!widthChanged && !heightChanged)
+            return;
+
+        var inset = narrow ? 16 : 24;
+        if (widthChanged)
+        {
+            TaskList.Resources["TaskRowPadding"] = new Thickness(inset - 12, 4, inset - 10, 4);
+            Progress.Width = narrow ? 72 : 96;
+            AddColumn.Width = new GridLength(narrow ? 64 : 80);
+            Footer.Padding = new Thickness(inset, 0, inset - 8, 0);
+        }
+
+        Heading.Margin = new Thickness(inset, compact ? 4 : 16, inset, compact ? 12 : 20);
+        HeadingTitle.FontSize = compact ? 24 : narrow ? 26 : 30;
+        DateLabel.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        Composer.Margin = new Thickness(inset, 0, inset, compact ? 0 : 8);
+        Filters.Height = compact ? 44 : 52;
+        EmptyArt.Height = compact ? 40 : 88;
+        EmptyState.Margin = compact ? new Thickness(0, 8, 0, 8) : new Thickness(0, 8, 0, 20);
+        EmptyTitle.Margin = new Thickness(0, compact ? 8 : 16, 0, 4);
+        Footer.Height = compact ? 44 : 56;
     }
 
     private void UpdateDate() =>
@@ -136,6 +195,8 @@ public partial class MainWindow : Window
         MoveIndicator((RadioButton)sender, motionEnabled);
         RefreshTasks();
         TaskScroll.ScrollToTop();
+        if (motionEnabled && TaskList.HasItems)
+            TaskList.BeginAnimation(OpacityProperty, Transition(0.55, 1, 150));
     }
 
     private void AddTask(object sender, RoutedEventArgs e)
