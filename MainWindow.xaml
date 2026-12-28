@@ -47,6 +47,11 @@
                         x:Name="PinButton" AutomationProperties.Name="Keep on top" ToolTip="Keep on top">
                     <Path Style="{StaticResource Icon}" Data="M10 3 L17 10 M11 4 L7 8 4 8 12 16 12 13 16 9 M8 12 L3 17"/>
                 </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}"
+                        x:Name="MotionButton" Click="ToggleMotion">
+                    <Path Style="{StaticResource Icon}" StrokeThickness="1.4"
+                          Data="M8 4 Q9 10 15 11 Q9 12 8 18 Q7 12 1 11 Q7 10 8 4 Z M15 1 V7 M12 4 H18"/>
+                </Button>
             </DockPanel>
             <Grid Grid.Row="1" MaxWidth="720">
                 <Grid.RowDefinitions>
@@ -113,11 +118,22 @@
                     </Grid>
                 </Border>
                 <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-                    <UniformGrid Columns="3">
-                        <RadioButton x:Name="All" Content="All" IsChecked="True" Checked="ChangeFilter"/>
-                        <RadioButton x:Name="Active" Content="Active" Checked="ChangeFilter"/>
-                        <RadioButton x:Name="Completed" Content="Completed" Checked="ChangeFilter"/>
-                    </UniformGrid>
+                    <Grid>
+                        <UniformGrid Columns="3" SizeChanged="ResizeFilters">
+                            <RadioButton x:Name="All" Content="All" IsChecked="True" Checked="ChangeFilter"/>
+                            <RadioButton x:Name="Active" Content="Active" Checked="ChangeFilter"/>
+                            <RadioButton x:Name="Completed" Content="Completed" Checked="ChangeFilter"/>
+                        </UniformGrid>
+                        <Canvas Height="4" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                            <Border x:Name="FilterIndicator" Height="4" CornerRadius="2"
+                                    Background="{StaticResource Blue}" Canvas.Left="0" Width="0"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="IndicatorStretch"/>
+                                </Border.RenderTransform>
+                            </Border>
+                        </Canvas>
+                    </Grid>
                 </Border>
                 <ScrollViewer x:Name="TaskScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled" Focusable="False">

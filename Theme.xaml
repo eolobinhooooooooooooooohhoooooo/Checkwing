@@ -124,11 +124,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid x:Name="Tab" Background="Transparent">
-                        <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center">
-                            <ContentPresenter Margin="8,0,8,12" HorizontalAlignment="Center"/>
-                            <Border x:Name="Indicator" Height="4" Visibility="Hidden"
-                                    CornerRadius="2" Background="{StaticResource Blue}"/>
-                        </StackPanel>
+                        <ContentPresenter Margin="8,0,8,16" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -136,7 +132,6 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource Text}"/>
-                            <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -154,7 +149,8 @@
                     <Grid Background="Transparent">
                         <Ellipse x:Name="Circle" Stroke="#87929D" StrokeThickness="1.6" Margin="11"/>
                         <Path x:Name="Check" Style="{StaticResource Icon}" Data="M5 10 L8.5 13.5 15.5 6.5"
-                              Stroke="{StaticResource Canvas}" StrokeThickness="2.2" Visibility="Hidden"/>
+                              Stroke="{StaticResource Canvas}" StrokeThickness="2.2" StrokeDashArray="8 8"
+                              Visibility="Hidden"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">

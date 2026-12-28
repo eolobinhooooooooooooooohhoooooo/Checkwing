@@ -15,6 +15,9 @@ Open the downloaded file to start. Checkwing runs on Windows 10 or 11 with .NET 
 - Click a title to edit it. Press **Enter** to save or **Esc** to cancel.
 - Click **Undo** or press **Ctrl+Z** to restore the last deletion or batch of cleared tasks during the current session. While editing text, **Ctrl+Z** undoes typing first.
 - Click the pin in the title bar to keep Checkwing on top.
+- Click the sparkle beside the pin to turn animations on or off. Blue means on. Checkwing follows your Windows animation setting until you choose a preference.
+
+New tasks slide into view, checkmarks draw in place, the filter underline moves between tabs and the progress ring counts up or down. These effects run in WPF and were inspired by [Animated List](https://reactbits.dev/components/animated-list), [Spring Check](https://reactbits.dev/micro/spring-check), [Rubber Segment](https://reactbits.dev/micro/rubber-segment) and [Count Up](https://reactbits.dev/text-animations/count-up) from React Bits.
 
 ## Local storage
 

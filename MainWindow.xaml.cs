@@ -16,6 +16,9 @@ namespace Checkwing;
 
 public partial class MainWindow : Window
 {
+    private static readonly string DataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Checkwing");
+
     private readonly Checklist checklist;
 
     [STAThread]
@@ -28,8 +31,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var folder = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var path = Path.Combine(folder, "Checkwing", "tasks.json");
+        var path = Path.Combine(DataFolder, "tasks.json");
         Checklist checklist;
         try
         {
@@ -50,6 +52,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         this.checklist = checklist;
+        SetMotion(ReadMotionPreference());
         RefreshTasks();
         UpdateDate();
         var clock = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
@@ -88,12 +91,15 @@ public partial class MainWindow : Window
         var completed = Completed.IsChecked == true;
         TaskList.ItemsSource = checklist.Tasks.Where(task =>
             task.Completed ? !active : !completed).ToList();
+        var showEmpty = !TaskList.HasItems && EmptyState.Visibility != Visibility.Visible;
         EmptyState.Visibility = TaskList.HasItems ? Visibility.Collapsed : Visibility.Visible;
         (EmptyTitle.Text, EmptyHint.Text) = completed
             ? ("No completed tasks", "Check off a task to see it here.")
             : checklist.Tasks.Count == 0
                 ? ("No tasks yet", "Type a task above and press Enter.")
                 : ("All caught up", "You've completed every task.");
+        if (showEmpty)
+            Reveal(EmptyState);
         UpdateProgress();
     }
 
@@ -102,14 +108,8 @@ public partial class MainWindow : Window
         var total = checklist.Tasks.Count;
         var done = checklist.Tasks.Count(task => task.Completed);
         var left = total - done;
-        var diameter = Progress.Width - ProgressArc.StrokeThickness;
-        var circumference = Math.PI * diameter / ProgressArc.StrokeThickness;
-        var fraction = total == 0 ? 0 : (double)done / total;
-
-        Percentage.Text = total == 0 ? "0%" : $"{100L * done / total}%";
+        SetProgress(total == 0 ? 0 : (double)done / total);
         Progress.ToolTip = $"{done} of {total} completed";
-        ProgressArc.Visibility = done == 0 ? Visibility.Hidden : Visibility.Visible;
-        ProgressArc.StrokeDashArray = new DoubleCollection { circumference * fraction, circumference };
         Remaining.Text = left == 1 ? "1 task left" : $"{left} tasks left";
         Clear.IsEnabled = done > 0;
         Undo.Visibility = checklist.CanUndo ? Visibility.Visible : Visibility.Collapsed;
@@ -120,6 +120,7 @@ public partial class MainWindow : Window
         if (checklist == null)
             return;
 
+        MoveIndicator((RadioButton)sender, motionEnabled);
         RefreshTasks();
         TaskScroll.ScrollToTop();
     }
@@ -136,6 +137,7 @@ public partial class MainWindow : Window
         else
             RefreshTasks();
         TaskScroll.ScrollToEnd();
+        RevealTask(checklist.Tasks.Last());
     }
 
     private void OnNewTaskKey(object sender, KeyEventArgs e)
@@ -152,10 +154,14 @@ public partial class MainWindow : Window
         var tick = (CheckBox)sender;
         var task = (ChecklistItem)tick.DataContext;
         if (!TrySave(() => checklist.Update(task, task.Title, !task.Completed)))
+        {
             tick.GetBindingExpression(CheckBox.IsCheckedProperty)?.UpdateTarget();
+            return;
+        }
 
         if (All.IsChecked == true)
         {
+            AnimateCheck(tick);
             UpdateProgress();
             return;
         }
